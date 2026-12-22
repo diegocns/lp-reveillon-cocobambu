@@ -277,6 +277,7 @@
 
     .unit-body { padding: 2rem 1.5rem; display: flex; flex-direction: column; gap: 1.5rem; }
     @media (min-width: 640px) { .unit-body { padding: 2.75rem; } }
+    .unit-body { container-type: inline-size; }
     .unit-body h3 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
     .unit-body h3 small { display: block; font-family: var(--font-sans); font-size: 12px; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: .75rem; }
 
@@ -305,6 +306,8 @@
     .price span { font-size: 13px; color: var(--muted-foreground); }
     /* Lote esgotado: valor continua visível, riscado em vermelho */
     .price.sold-out strong { position: relative; }
+    .price.sold-out strong, .price.sold-out > span { opacity: .45; }
+    .price.sold-out em { color: color-mix(in srgb, var(--gold-soft) 45%, transparent); }
     .price.sold-out s { text-decoration: none; }
     .price.sold-out strong::after { content: ""; position: absolute; left: -.1em; right: -.1em; top: 52%; height: 3px; border-radius: 2px; background: #e5262b; transform: rotate(-4deg); }
     .sold-tag { display: inline-block; margin-left: .5rem; padding: .32rem .7rem; border-radius: 999px; background: #d81f26; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .12em; line-height: 1; vertical-align: middle; }
@@ -313,34 +316,6 @@
     .price-ask { font-size: .95rem; color: var(--muted-foreground); }
     .price-ask strong { color: var(--foreground); font-weight: 600; }
 
-    /* Faixa do espumante: tamanhos acompanham a largura do card (cqi). Com espaço, título e
-       descrição ficam em 1 linha (classe .wide, aplicada pelo script); sem espaço, quebram em 2. */
-    .unit-body { container-type: inline-size; }
-    .sparkling {
-      --bh: clamp(6.6rem, 19cqi, 8.4rem);
-      --br: clamp(.7rem, 5cqi, 2.6rem);
-      position: relative; margin-top: 1.6rem; border-radius: 1.4rem;
-      padding: clamp(.9rem, 2.6cqi, 1.05rem) calc(var(--bh) * .435 + var(--br) + 1.7rem) clamp(.9rem, 2.6cqi, 1.05rem) clamp(1.15rem, 4cqi, 1.6rem);
-      background: linear-gradient(100deg, oklch(70% .11 75), oklch(87% .1 88) 45%, oklch(74% .12 75));
-      color: oklch(24% .045 210); box-shadow: 0 14px 40px -18px oklch(78% .12 80 / .7);
-    }
-    .sparkling.wide { --bh: clamp(5.6rem, 14cqi, 7.2rem); --br: 2.5rem; border-radius: 999px; }
-    .sparkling strong { display: block; font-family: var(--font-serif); font-weight: 600; font-size: clamp(.84rem, 3.9cqi, 1.18rem); letter-spacing: .01em; text-transform: uppercase; line-height: 1.2; text-wrap: balance; }
-    .sparkling > span:not(.bottle) { display: block; font-size: clamp(11.5px, 2.9cqi, 13.5px); font-weight: 500; line-height: 1.38; margin-top: .3rem; text-wrap: balance; }
-    .sparkling .nb { white-space: nowrap; }
-    .sparkling strong .nb { display: block; }
-    .sparkling.wide strong .nb { display: inline; }
-    .sparkling.wide strong, .sparkling.wide > span:not(.bottle) { white-space: nowrap; }
-    /* A garrafa "sai" de dentro da faixa: a base termina na borda inferior, fora da ponta arredondada */
-    .sparkling .bottle {
-      position: absolute; right: var(--br); bottom: 0; height: var(--bh); padding: 0 .6rem;
-      display: flex; align-items: flex-end; overflow: hidden; pointer-events: none;
-    }
-    .sparkling .bottle img {
-      height: 100%; width: auto; filter: drop-shadow(0 4px 8px oklch(0% 0 0 / .3));
-      transform-origin: 50% 100%; animation: bottle 5s ease-in-out infinite;
-    }
-    @keyframes bottle { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
 
     /* Informações extras (acordeão) */
     .notes { border-block: 1px solid var(--border); }
@@ -428,7 +403,7 @@
       html { scroll-behavior: auto; }
       .reveal { opacity: 1; transform: none; transition: none; }
       .btn { transition: none; }
-      .btn-gold::after, .sparkling .bottle img, .glitter i, .cd b.tick { animation: none; }
+      .btn-gold::after, .glitter i, .cd b.tick { animation: none; }
       #fireworks { display: none; }
     }
   </style>
@@ -582,11 +557,6 @@
               </div>
               <div class="prices">
                 <div class="price"><strong class="gold-text">R$ 420,00</strong><span>R$ 150 revertidos em consumação</span></div>
-              </div>
-              <div class="sparkling">
-                <strong>Ganhe um espumante <span class="nb">Coco Bambu</span></strong>
-                <span>garantindo as melhores mesas e seu ingresso <span class="nb">até 31/10</span></span>
-                <span class="bottle" aria-hidden="true"><img src="assets/espumante.webp" alt="" width="73" height="168" loading="lazy"></span>
               </div>
               <details class="notes">
                 <summary><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Crianças e formas de pagamento<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
@@ -911,32 +881,6 @@
         box.appendChild(s);
       }
     })();
-
-    // Faixa do espumante: usa 1 linha para título e descrição quando cabem; senão, 2 linhas
-    document.querySelectorAll('.sparkling').forEach(function (el) {
-      var title = el.querySelector('strong'), sub = el.querySelector(':scope > span:not(.bottle)');
-      var MIN_TITLE = 13, MIN_SUB = 11.5;
-      function fit() {
-        title.style.fontSize = sub.style.fontSize = '';
-        el.classList.add('wide');
-        var t = parseFloat(getComputedStyle(title).fontSize), s = parseFloat(getComputedStyle(sub).fontSize);
-        var k = Math.min(1, (title.clientWidth - 2) / title.scrollWidth, (sub.clientWidth - 2) / sub.scrollWidth);
-        if (t * k >= MIN_TITLE && s * k >= MIN_SUB) {
-          if (k < 1) { title.style.fontSize = (t * k).toFixed(2) + 'px'; sub.style.fontSize = (s * k).toFixed(2) + 'px'; }
-        } else {
-          el.classList.remove('wide');
-        }
-      }
-      fit();
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-      if ('ResizeObserver' in window) {
-        var lastW = 0;
-        new ResizeObserver(function (e) {
-          var w = Math.round(e[0].contentRect.width);
-          if (w !== lastW) { lastW = w; fit(); }
-        }).observe(el.parentElement);
-      } else { window.addEventListener('resize', fit); }
-    });
 
     // Carrosséis das unidades
     // Infinito: cópias da última foto no início e da primeira no fim; ao parar numa cópia,
