@@ -303,6 +303,11 @@
     .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; }
     .price strong { font-family: var(--font-serif); font-weight: 600; font-size: 2rem; letter-spacing: -.02em; }
     .price span { font-size: 13px; color: var(--muted-foreground); }
+    /* Lote esgotado: valor continua visível, riscado em vermelho */
+    .price.sold-out strong { position: relative; }
+    .price.sold-out s { text-decoration: none; }
+    .price.sold-out strong::after { content: ""; position: absolute; left: -.1em; right: -.1em; top: 52%; height: 3px; border-radius: 2px; background: #e5262b; transform: rotate(-4deg); }
+    .sold-tag { display: inline-block; margin-left: .5rem; padding: .32rem .7rem; border-radius: 999px; background: #d81f26; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .12em; line-height: 1; vertical-align: middle; }
     .price em small { font-size: inherit; font-weight: 500; letter-spacing: .12em; color: var(--muted-foreground); }
     .price em { flex-basis: 100%; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-soft); margin-bottom: -.15rem; }
     .price-ask { font-size: .95rem; color: var(--muted-foreground); }
@@ -653,7 +658,7 @@
               </div>
               <div class="prices">
                 <div class="price"><em>Salão interno</em><strong class="gold-text">R$ 700,00</strong><span>Buffet + R$ 100 de consumo de bebidas</span></div>
-                <div class="price"><em>Área VIP <small>(2º lote – últimas mesas)</small></em><strong class="gold-text">R$ 1.000,00</strong><span>Buffet + R$ 100 de consumo de bebidas</span></div>
+                <div class="price sold-out"><em>Área VIP <b class="sold-tag">Esgotado</b></em><strong><s class="gold-text">R$ 1.000,00</s></strong><span>Buffet + R$ 100 de consumo de bebidas</span></div>
               </div>
               <div class="unit-actions">
                 <a class="btn btn-gold" href="#reserva" data-unit="Lago Sul">Reservar nesta unidade</a>
